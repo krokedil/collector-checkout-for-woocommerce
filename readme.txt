@@ -4,9 +4,9 @@ Tags: ecommerce, e-commerce, woocommerce, collector, checkout, walley
 Requires at least: 5.0
 Tested up to: 7.1
 Requires PHP: 7.3
-Stable tag: 5.1.1
+Stable tag: 5.1.2
 WC requires at least: 6.0.0
-WC tested up to: 11.2.2
+WC tested up to: 11.3.1
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -39,6 +39,9 @@ For help setting up and configuring Walley Checkout for WooCommerce please refer
 
 
 == CHANGELOG ==
+= 2026-12-01    - version 5.1.2 =
+* Fix           - Customers who had started a checkout before a plugin update now get a new Walley checkout instead of one that could not be completed. The checkout also no longer stays locked when switching payment method fails.
+
 = 2026-11-09    - version 5.1.1 =
 * Fix           - Walley now stops a purchase if the WooCommerce order for the checkout has been cancelled, for example when the hold stock time has run out. The cancelled order was previously reopened as processing and stock was reduced again without a stock check.
 
