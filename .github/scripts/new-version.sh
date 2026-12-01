@@ -146,7 +146,7 @@ if [[ "${1:-}" == "u" || "${1:-}" == "update" ]]; then
     changelog_content=$(print_changelog)
     awk -v new_content="$changelog_content" '
       BEGIN { added=0 }
-      /^== Changelog ==/ {
+      tolower($0) ~ /^== changelog ==/ {
         print;
         if (added==0) {
           print new_content;
@@ -156,7 +156,9 @@ if [[ "${1:-}" == "u" || "${1:-}" == "update" ]]; then
         next
       }
       { print }
-    ' "$README_FILE" > "$README_FILE.tmp" && mv "$README_FILE.tmp" "$README_FILE"
+      END { exit (added ? 0 : 1) }
+    ' "$README_FILE" > "$README_FILE.tmp" || { rm -f "$README_FILE.tmp"; error "No '== Changelog ==' heading found in $README_FILE; changelog not appended."; }
+    mv "$README_FILE.tmp" "$README_FILE"
     info "Appended changelog to $README_FILE"
   else
     error "Cannot append changelog; $README_FILE not found."
