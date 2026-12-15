@@ -16,7 +16,7 @@
  * Requires Plugins: woocommerce
  *
  * WC requires at least: 6.0.0
- * WC tested up to: 11.3.1
+ * WC tested up to: 11.4.0
  *
  * Copyright: © 2017-2026 Krokedil.
  * License: GNU General Public License v3.0
