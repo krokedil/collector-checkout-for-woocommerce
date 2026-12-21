@@ -1330,3 +1330,57 @@ function walley_get_eur_country( $default_to_store = true ) {
 	}
 	return 'fi' !== strtolower( $location ) ? 'eu' : 'fi';
 }
+
+/**
+ * Get the VAT rate of a line in percent, as Walley expects it, for example 25.5.
+ *
+ * @param array         $taxes Tax amounts keyed by tax rate id, as stored on the cart or order line.
+ * @param float|string  $tax_amount The tax amount of the line.
+ * @param float|string  $net_amount The amount of the line excluding tax.
+ * @param WC_Order|null $order The order the line belongs to, to use the rates stored on the order.
+ * @return float
+ */
+function walley_get_vat_rate( $taxes, $tax_amount, $net_amount, $order = null ) {
+	if ( empty( floatval( $tax_amount ) ) ) {
+		return 0.0;
+	}
+
+	$rate_ids = is_array( $taxes ) ? array_keys( array_filter( $taxes ) ) : array();
+	$vat_rate = 1 === count( $rate_ids ) ? walley_get_tax_rate_percent( $rate_ids[0], $order ) : null;
+
+	if ( null === $vat_rate ) {
+		$vat_rate = empty( floatval( $net_amount ) ) ? 0.0 : floatval( $tax_amount ) / floatval( $net_amount ) * 100;
+	}
+
+	return round( $vat_rate, 2 );
+}
+
+/**
+ * Get the percent of a tax rate.
+ *
+ * @param int|string    $rate_id The tax rate id.
+ * @param WC_Order|null $order The order, if the rate belongs to an order line.
+ * @return float|null The rate in percent, or null if the rate is not found.
+ */
+function walley_get_tax_rate_percent( $rate_id, $order = null ) {
+	static $table_rates = array();
+
+	if ( $order instanceof WC_Order ) {
+		/**
+		 * The tax lines of the order.
+		 *
+		 * @var WC_Order_Item_Tax $tax_item
+		 */
+		foreach ( $order->get_items( 'tax' ) as $tax_item ) {
+			if ( (int) $tax_item->get_rate_id() === (int) $rate_id && null !== $tax_item->get_rate_percent() ) {
+				return floatval( $tax_item->get_rate_percent() );
+			}
+		}
+	}
+
+	if ( ! array_key_exists( $rate_id, $table_rates ) ) {
+		$table_rates[ $rate_id ] = WC_Tax::_get_tax_rate( $rate_id );
+	}
+
+	return empty( $table_rates[ $rate_id ] ) ? null : floatval( $table_rates[ $rate_id ]['tax_rate'] );
+}

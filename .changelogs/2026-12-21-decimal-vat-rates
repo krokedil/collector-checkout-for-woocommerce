@@ -1,0 +1,4 @@
+Type: Fix
+Needs Documentation: no
+
+VAT rates with decimals, such as the Finnish 25.5 %, are now sent to Walley as configured.

@@ -108,7 +108,7 @@ class Collector_Checkout_Requests_Fees {
 							'id'          => 'shipping|' . substr( $method->id, 0, 50 ),
 							'description' => substr( $method->label, 0, 50 ),
 							'unitPrice'   => round( $method->cost + array_sum( $taxes ), 2 ),
-							'vat'         => ( $method->cost > 0 ) ? round( array_sum( $taxes ) / $method->cost, 2 ) * 100 : 0,
+							'vat'         => walley_get_vat_rate( $taxes, array_sum( $taxes ), $method->cost ),
 						);
 						return $shipping_item;
 					}

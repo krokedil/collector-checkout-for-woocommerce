@@ -229,19 +229,7 @@ class Collector_Checkout_Requests_Helper_Order_Om {
 			return 0;
 		}
 
-		$tax_items = $order->get_items( 'tax' );
-		/**
-		 * Process the tax items.
-		 *
-		 * @var WC_Order_Item_Tax $tax_item The WooCommerce order tax item.
-		 */
-		foreach ( $tax_items as $tax_item ) {
-			$rate_id = $tax_item->get_rate_id();
-			if ( key( $order_item->get_taxes()['total'] ) === $rate_id ) {
-				return (string) round( WC_Tax::_get_tax_rate( $rate_id )['tax_rate'] );
-			}
-		}
-		return 0;
+		return (string) walley_get_vat_rate( $order_item->get_taxes()['total'], $order_item->get_total_tax(), $order_item->get_total(), $order );
 	}
 
 	/**
