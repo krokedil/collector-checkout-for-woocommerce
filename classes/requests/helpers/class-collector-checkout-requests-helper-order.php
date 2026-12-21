@@ -84,7 +84,7 @@ class Collector_Checkout_Requests_Helper_Order {
 			'id'          => self::get_article_number( $order_item ),
 			'description' => substr( $order_item->get_name(), 0, 50 ),
 			'quantity'    => $order_item->get_quantity(),
-			'vat'         => ( ! empty( floatval( $order_item->get_total() ) ) ) ? intval( round( ( $order_item->get_total_tax() / $order_item->get_total() ), 2 ) * 100 ) : 0,
+			'vat'         => walley_get_vat_rate( $order_item->get_taxes()['total'], $order_item->get_total_tax(), $order_item->get_total(), $order_item->get_order() ),
 			'unitPrice'   => round( ( ( $order_item->get_total() + $order_item->get_total_tax() ) / $order_item->get_quantity() ), 2 ),
 		);
 	}
@@ -103,7 +103,7 @@ class Collector_Checkout_Requests_Helper_Order {
 			'id'          => 'fee|' . $order_fee->get_id(),
 			'description' => substr( $order_fee->get_name(), 0, 50 ),
 			'quantity'    => $order_fee->get_quantity(),
-			'vat'         => ( ! empty( floatval( $order->get_total_tax() ) ) ) ? self::get_order_line_tax_rate( $order, current( $order->get_items( 'fee' ) ) ) : 0,
+			'vat'         => walley_get_vat_rate( $order_fee->get_taxes()['total'], $order_fee->get_total_tax(), $order_fee->get_total(), $order ),
 			'unitPrice'   => round( ( ( $order_fee->get_total() + $order_fee->get_total_tax() ) / $order_fee->get_quantity() ), 2 ),
 		);
 	}
@@ -149,7 +149,7 @@ class Collector_Checkout_Requests_Helper_Order {
 			foreach ( $order_item->get_taxes()['total'] as $key => $value ) {
 				if ( '' !== $value ) {
 					if ( $rate_id === $key ) {
-						return round( WC_Tax::_get_tax_rate( $rate_id )['tax_rate'] );
+						return round( WC_Tax::_get_tax_rate( $rate_id )['tax_rate'], 2 );
 					}
 				}
 			}

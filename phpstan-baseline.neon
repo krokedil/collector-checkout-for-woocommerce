@@ -283,12 +283,6 @@ parameters:
 			path: classes/requests/helpers/class-collector-checkout-requests-helper-order-fees.php
 
 		-
-			message: '#^Cannot call method get_method_id\(\) on WC_Order_Item\|false\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: classes/requests/helpers/class-collector-checkout-requests-helper-order-fees.php
-
-		-
 			message: '#^Method Collector_Checkout_Requests_Helper_Order_Fees\:\:get_product_tax_rate\(\) should return float but return statement is missing\.$#'
 			identifier: return.missing
 			count: 1
@@ -316,12 +310,6 @@ parameters:
 			message: '#^Binary operation "\+" between string and string results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 2
-			path: classes/requests/helpers/class-collector-checkout-requests-helper-order.php
-
-		-
-			message: '#^Binary operation "/" between string and string results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
 			path: classes/requests/helpers/class-collector-checkout-requests-helper-order.php
 
 		-

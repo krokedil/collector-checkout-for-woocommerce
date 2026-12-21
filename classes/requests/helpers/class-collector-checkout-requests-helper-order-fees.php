@@ -46,18 +46,19 @@ class Collector_Checkout_Requests_Helper_Order_Fees {
 	 */
 	public function get_shipping( $order ) {
 
-		if ( empty( $order->get_shipping_method() ) ) {
+		$shipping_items = $order->get_items( 'shipping' );
+		$shipping_item  = reset( $shipping_items );
+		if ( empty( $order->get_shipping_method() ) || ! $shipping_item instanceof WC_Order_Item_Shipping ) {
 			return;
 		}
 
-		$shipping_items     = $order->get_items( 'shipping' );
-		$shipping_method_id = reset( $shipping_items )->get_method_id();
+		$shipping_method_id = $shipping_item->get_method_id();
 
 		return array(
 			'id'          => 'shipping|' . substr( $shipping_method_id, 0, 50 ),
 			'description' => substr( $order->get_shipping_method(), 0, 50 ),
 			'unitPrice'   => $order->get_shipping_total() + $order->get_shipping_tax(), // Float.
-			'vat'         => ( ! empty( floatval( $order->get_shipping_tax() ) ) ) ? $this->get_product_tax_rate( $order, current( $order->get_items( 'shipping' ) ) ) : 0, // Float.
+			'vat'         => walley_get_vat_rate( $shipping_item->get_taxes()['total'], $order->get_shipping_tax(), $order->get_shipping_total(), $order ), // Float.
 		);
 	}
 

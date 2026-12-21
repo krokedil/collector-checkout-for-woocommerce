@@ -36,7 +36,7 @@ class Collector_Checkout_Requests_Cart {
 			}
 			$item_name = wc_get_product( $product_id );
 			$item_name = $item_name->get_name();
-			$item_line = self::create_item( self::get_sku( $product, $product_id ), $item_name, $item['line_total'], $item['quantity'], $item['line_tax'], $product );
+			$item_line = self::create_item( self::get_sku( $product, $product_id ), $item_name, $item['line_total'], $item['quantity'], $item['line_tax'], $product, $item['line_tax_data']['total'] ?? array() );
 			array_push( $items, $item_line );
 		}
 
@@ -74,15 +74,16 @@ class Collector_Checkout_Requests_Cart {
 	 * @param int        $quantity Line quantity.
 	 * @param float      $line_tax Line tax.
 	 * @param WC_Product $product The WooCommerce product.
+	 * @param array      $taxes Line tax amounts keyed by tax rate id.
 	 * @return array
 	 */
-	public static function create_item( $sku, $product_name, $line_total, $quantity, $line_tax, $product = null ) {
+	public static function create_item( $sku, $product_name, $line_total, $quantity, $line_tax, $product = null, $taxes = array() ) {
 		$configured_item = array(
 			'id'          => $sku,
 			'description' => substr( $product_name, 0, 50 ),
 			'unitPrice'   => wc_format_decimal( ( $line_total + $line_tax ) / $quantity, 2 ), // Total price per unit including VAT.
 			'quantity'    => $quantity,
-			'vat'         => ( empty( floatval( $line_total ) ) ) ? 0 : round( $line_tax / $line_total, 2 ) * 100,
+			'vat'         => walley_get_vat_rate( $taxes, $line_tax, $line_total ),
 		);
 
 		// Only check this on product line items.
@@ -165,16 +166,8 @@ class Collector_Checkout_Requests_Cart {
 
 		foreach ( WC()->cart->get_fees() as $fee_key => $fee ) {
 
-			$fee_tax_amount = round( $fee->tax * 100 );
-			$fee_amount     = round( ( $fee->amount + $fee->tax ), 2 );
-			$_tax           = new WC_Tax();
-			$tmp_rates      = $_tax->get_rates( $fee->tax_class );
-			$vat            = array_shift( $tmp_rates );
-			if ( isset( $vat['rate'] ) ) {
-				$fee_tax_rate = round( $vat['rate'] );
-			} else {
-				$fee_tax_rate = 0;
-			}
+			$fee_amount   = round( ( $fee->amount + $fee->tax ), 2 );
+			$fee_tax_rate = walley_get_vat_rate( $fee->tax_data, $fee->tax, $fee->amount );
 
 			$fee_item = array(
 				'id'          => 'fee|' . $fee->id,
